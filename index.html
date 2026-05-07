@@ -1,150 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>STAR Pathology Generator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
+</head>
+
+<body>
     <div class="backdrop"></div>
     <main class="shell">
-      <section class="hero panel">
-        <p class="eyebrow">GitHub Pages prototype</p>
-        <h1>STAR Pathology Generator</h1>
-        <p class="lead">Search small 3-candidate profiles for participation failures and strategic incentives under STAR voting, with selectable pairwise and score-order conditions.</p>
-        <div class="hero-notes">
-          <span>STAR: score 0 to 5, then automatic runoff between the top two.</span>
-          <span>Sincere ballots force top = 5, bottom = 0, middle strictly between.</span>
-        </div>
-      </section>
-
-      <section class="workspace-grid">
-        <form id="search-form" class="panel control-panel">
-          <div class="section-head">
-            <p class="eyebrow">Controls</p>
-            <h2>Search setup</h2>
-          </div>
-
-          <div class="grid two-up compact-gap">
-            <label>
-              <span>Pathology type</span>
-              <select id="pathology-type" name="pathology-type">
-                <option value="none">No pathology (constraints only)</option>
-                <option value="participation">Participation failure</option>
-                <option value="strategic">Strategic incentive</option>
-              </select>
-            </label>
-            <div id="strategic-mode-group">
-              <label>
-                <span>Strategic mode</span>
-                <select name="strategic-mode">
-                  <option value="preserve-ranking">Preserve ranking</option>
-                  <option value="any-deviation">Any deviation</option>
-                  <option value="top-bottom-fixed">Any deviation with top=5, bottom=0</option>
-                </select>
-              </label>
+        <section class="hero panel">
+            <p class="eyebrow">GitHub Pages prototype</p>
+            <h1>STAR Pathology Generator</h1>
+            <p class="lead">Search small 3-candidate profiles for participation failures and strategic incentives under
+                STAR voting, with selectable pairwise and score-order conditions.</p>
+            <div class="hero-notes">
+                <span>STAR: score 0 to 5, then automatic runoff between the top two.</span>
+                <span>Sincere ballots force top = 5, bottom = 0, middle strictly between.</span>
             </div>
-          </div>
-
-          <div class="constraint-block">
-            <div class="section-head tight">
-              <p class="eyebrow">Hard constraint or filter</p>
-              <h3>Pairwise majority relations</h3>
-            </div>
-            <div class="constraint-grid">
-              <div class="constraint-row">
-                <strong>A vs B</strong>
-                <select name="pair-AB-relation">
-                  <option value="any">Any</option>
-                  <option value="A>B">A beats B</option>
-                  <option value="B>A">B beats A</option>
-                  <option value="tie">Tie</option>
-                </select>
-                <select name="pair-AB-mode">
-                  <option value="hard">Hard</option>
-                  <option value="filter">Filter</option>
-                </select>
-              </div>
-              <div class="constraint-row">
-                <strong>A vs C</strong>
-                <select name="pair-AC-relation">
-                  <option value="any">Any</option>
-                  <option value="A>C">A beats C</option>
-                  <option value="C>A">C beats A</option>
-                  <option value="tie">Tie</option>
-                </select>
-                <select name="pair-AC-mode">
-                  <option value="hard">Hard</option>
-                  <option value="filter">Filter</option>
-                </select>
-              </div>
-              <div class="constraint-row">
-                <strong>B vs C</strong>
-                <select name="pair-BC-relation">
-                  <option value="any">Any</option>
-                  <option value="B>C">B beats C</option>
-                  <option value="C>B">C beats B</option>
-                  <option value="tie">Tie</option>
-                </select>
-                <select name="pair-BC-mode">
-                  <option value="hard">Hard</option>
-                  <option value="filter">Filter</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="constraint-block">
-            <div class="section-head tight">
-              <p class="eyebrow">Hard constraint or filter</p>
-              <h3>Aggregate score order</h3>
-            </div>
-            <div class="grid two-up compact-gap">
-              <label>
-                <span>Score order</span>
-                <select name="score-order">
-                  <option value="any">Any</option>
-                  <option value="A>B>C">A > B > C</option>
-                  <option value="A>C>B">A > C > B</option>
-                  <option value="B>A>C">B > A > C</option>
-                  <option value="B>C>A">B > C > A</option>
-                  <option value="C>A>B">C > A > B</option>
-                  <option value="C>B>A">C > B > A</option>
-                </select>
-              </label>
-              <label>
-                <span>Constraint mode</span>
-                <select name="score-order-mode">
-                  <option value="hard">Hard</option>
-                  <option value="filter">Filter</option>
-                </select>
-              </label>
-            </div>
-          </div>
-
-          <div class="button-row">
-            <button type="submit" class="primary-button">Find minimal profile</button>
-            <button type="button" id="next-result" class="ghost-button" disabled>Next result</button>
-          </div>
-
-          <p id="search-status" class="status-line" data-tone="idle">Ready to search.</p>
-          <p class="subtle">Search uses automatic progressive horizons and prioritizes fewer ballot types before fewer voters.</p>
-        </form>
-
-        <section class="panel results-panel">
-          <div class="section-head">
-            <p class="eyebrow">Results</p>
-            <h2>Minimal witness</h2>
-          </div>
-          <div id="results-panel"></div>
         </section>
-      </section>
+
+        <section class="workspace-grid">
+            <form id="search-form" class="panel control-panel">
+                <div class="section-head">
+                    <p class="eyebrow">Controls</p>
+                    <h2>Search setup</h2>
+                </div>
+
+                <div class="grid two-up compact-gap">
+                    <label>
+                        <span>Pathology type</span>
+                        <select id="pathology-type" name="pathology-type">
+                            <option value="none">No pathology (constraints only)</option>
+                            <option value="participation">Participation failure</option>
+                            <option value="strategic">Strategic incentive</option>
+                        </select>
+                    </label>
+                    <div id="strategic-mode-group">
+                        <label>
+                            <span>Strategic mode</span>
+                            <select name="strategic-mode">
+                                <option value="preserve-ranking">Preserve ranking</option>
+                                <option value="any-deviation">Any deviation</option>
+                                <option value="top-bottom-fixed">Any deviation with top=5, bottom=0</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="constraint-block">
+                    <div class="section-head tight">
+                        <p class="eyebrow">Hard constraint or filter</p>
+                        <h3>Pairwise majority relations</h3>
+                    </div>
+                    <div class="constraint-grid">
+                        <div class="constraint-row">
+                            <strong>A vs B</strong>
+                            <select name="pair-AB-relation">
+                                <option value="any">Any</option>
+                                <option value="A>B">A beats B</option>
+                                <option value="B>A">B beats A</option>
+                                <option value="tie">Tie</option>
+                            </select>
+                            <select name="pair-AB-mode">
+                                <option value="hard">Hard</option>
+                                <option value="filter">Filter</option>
+                            </select>
+                        </div>
+                        <div class="constraint-row">
+                            <strong>A vs C</strong>
+                            <select name="pair-AC-relation">
+                                <option value="any">Any</option>
+                                <option value="A>C">A beats C</option>
+                                <option value="C>A">C beats A</option>
+                                <option value="tie">Tie</option>
+                            </select>
+                            <select name="pair-AC-mode">
+                                <option value="hard">Hard</option>
+                                <option value="filter">Filter</option>
+                            </select>
+                        </div>
+                        <div class="constraint-row">
+                            <strong>B vs C</strong>
+                            <select name="pair-BC-relation">
+                                <option value="any">Any</option>
+                                <option value="B>C">B beats C</option>
+                                <option value="C>B">C beats B</option>
+                                <option value="tie">Tie</option>
+                            </select>
+                            <select name="pair-BC-mode">
+                                <option value="hard">Hard</option>
+                                <option value="filter">Filter</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="constraint-block">
+                    <div class="section-head tight">
+                        <p class="eyebrow">Hard constraint or filter</p>
+                        <h3>Aggregate score order</h3>
+                    </div>
+                    <div class="grid two-up compact-gap">
+                        <label>
+                            <span>Score order</span>
+                            <select name="score-order">
+                                <option value="any">Any</option>
+                                <option value="A>B>C">A > B > C</option>
+                                <option value="A>C>B">A > C > B</option>
+                                <option value="B>A>C">B > A > C</option>
+                                <option value="B>C>A">B > C > A</option>
+                                <option value="C>A>B">C > A > B</option>
+                                <option value="C>B>A">C > B > A</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Constraint mode</span>
+                            <select name="score-order-mode">
+                                <option value="hard">Hard</option>
+                                <option value="filter">Filter</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button type="submit" class="primary-button">Find minimal profile</button>
+                    <button type="button" id="next-result" class="ghost-button" disabled>Next result</button>
+                </div>
+
+                <p id="search-status" class="status-line" data-tone="idle">Ready to search.</p>
+                <p class="subtle">Search uses automatic progressive horizons and prioritizes fewer ballot types before
+                    fewer voters.</p>
+            </form>
+
+            <section class="panel results-panel">
+                <div class="section-head">
+                    <p class="eyebrow">Results</p>
+                    <h2>Minimal witness</h2>
+                </div>
+                <div id="results-panel"></div>
+            </section>
+        </section>
     </main>
 
     <script type="module" src="./app.js"></script>
-  </body>
-  </html>
+</body>
+
+</html>

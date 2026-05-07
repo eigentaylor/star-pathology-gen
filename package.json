@@ -1,8 +1,8 @@
 {
-  "name": "star-pathology-gen",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test"
-  }
+    "name": "star-pathology-gen",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --test"
+    }
 }
