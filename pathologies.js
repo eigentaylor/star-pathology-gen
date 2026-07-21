@@ -14,7 +14,7 @@ export const STRATEGIC_MODES = {
 
 export function findParticipationFailure(profile) {
     const baseline = evaluateStarElection(profile);
-    if (!baseline.runoffUnambiguous) {
+    if (!baseline.winnerUnambiguous) {
         return null;
     }
 
@@ -27,7 +27,7 @@ export function findParticipationFailure(profile) {
         }
 
         const afterRemoval = evaluateStarElection(reducedProfile);
-        if (!afterRemoval.runoffUnambiguous) {
+        if (!afterRemoval.winnerUnambiguous) {
             continue;
         }
 
@@ -50,7 +50,7 @@ export function findParticipationFailure(profile) {
 
 export function findStrategicIncentive(profile, strategicMode) {
     const baseline = evaluateStarElection(profile);
-    if (!baseline.runoffUnambiguous) {
+    if (!baseline.winnerUnambiguous) {
         return null;
     }
 
@@ -61,7 +61,7 @@ export function findStrategicIncentive(profile, strategicMode) {
         for (const alternative of alternatives) {
             const manipulatedProfile = replaceOneBallot(profile, index, alternative);
             const manipulatedOutcome = evaluateStarElection(manipulatedProfile);
-            if (!manipulatedOutcome.runoffUnambiguous) {
+            if (!manipulatedOutcome.winnerUnambiguous) {
                 continue;
             }
 

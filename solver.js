@@ -137,7 +137,7 @@ function solveWithinHorizon(sincereBallots, options) {
 function findPathology(profile, options) {
     if (options.pathologyType === PATHOLOGY_TYPES.NONE) {
         const outcome = evaluateStarElection(profile);
-        if (!outcome.runoffUnambiguous) {
+        if (!outcome.winnerUnambiguous) {
             return null;
         }
 

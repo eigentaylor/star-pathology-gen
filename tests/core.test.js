@@ -66,16 +66,17 @@ test("findParticipationFailure detects a profitable abstention", () => {
 
 test("findStrategicIncentive finds a profitable ranking-preserving manipulation", () => {
     const profile = [
-        createProfileEntry(createBallot(["A", "B", "C"], 2), 1),
-        createProfileEntry(createBallot(["B", "A", "C"], 1), 1),
+        createProfileEntry(createBallot(["A", "B", "C"], 1), 1),
+        createProfileEntry(createBallot(["B", "C", "A"], 2), 1),
+        createProfileEntry(createBallot(["C", "A", "B"], 2), 1),
     ];
 
     const result = findStrategicIncentive(profile, STRATEGIC_MODES.PRESERVE_RANKING);
     assert.ok(result);
-    assert.equal(result.baseline.winner, "B");
-    assert.equal(result.improvedOutcome.winner, "A");
+    assert.equal(result.baseline.winner, "C");
+    assert.equal(result.improvedOutcome.winner, "B");
     assert.deepEqual(result.voter.ranking, ["A", "B", "C"]);
-    assert.deepEqual(result.voter.strategicScores, { A: 5, B: 1, C: 0 });
+    assert.deepEqual(result.voter.strategicScores, { A: 2, B: 1, C: 0 });
 });
 
 test("enumerateStrategicBallots respects top-bottom-fixed mode", () => {
@@ -101,5 +102,32 @@ test("solveMinimalProfile supports constraints-only search", () => {
 
     assert.ok(result.results.length > 0);
     assert.equal(result.results[0].pathology.pathologyType, PATHOLOGY_TYPES.NONE);
-    assert.equal(result.results[0].pathology.baseline.runoffUnambiguous, true);
+    assert.equal(result.results[0].pathology.baseline.winnerUnambiguous, true);
+});
+
+test("evaluateStarElection flags a tied head-to-head runoff as ambiguous", () => {
+    const profile = [
+        createProfileEntry(createBallot(["A", "B", "C"], 1), 1),
+        createProfileEntry(createBallot(["B", "A", "C"], 1), 1),
+    ];
+
+    const outcome = evaluateStarElection(profile);
+    assert.deepEqual(outcome.finalists.sort(), ["A", "B"]);
+    assert.equal(outcome.runoff.A, outcome.runoff.B);
+    assert.equal(outcome.runoffDecisive, false);
+    assert.equal(outcome.winnerUnambiguous, false);
+});
+
+test("solveMinimalProfile never returns a profile with a tied runoff", () => {
+    const result = solveMinimalProfile({
+        pathologyType: PATHOLOGY_TYPES.NONE,
+        constraints: createEmptyConstraintBundle(),
+        maxDistinctBallotTypes: 4,
+        maxVoters: 8,
+    });
+
+    for (const { pathology } of result.results) {
+        assert.notEqual(pathology.baseline.runoff[pathology.baseline.finalists[0]],
+            pathology.baseline.runoff[pathology.baseline.finalists[1]]);
+    }
 });

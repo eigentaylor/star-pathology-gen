@@ -123,19 +123,31 @@ export function resolveWinner(finalists, runoff, scoreTotals) {
     return [left, right].sort()[0];
 }
 
+export function hasDecisiveRunoff(finalists, runoff) {
+    const [left, right] = finalists;
+    return runoff[left] !== runoff[right];
+}
+
 export function evaluateStarElection(profile) {
     const scoreTotals = tallyScores(profile);
     const runoffUnambiguous = hasUnambiguousRunoff(scoreTotals);
     const finalists = getFinalists(scoreTotals);
     const runoff = tallyRunoff(profile, finalists);
     const winner = resolveWinner(finalists, runoff, scoreTotals);
+    const runoffDecisive = hasDecisiveRunoff(finalists, runoff);
 
     return {
         scoreTotals,
         runoffUnambiguous,
         finalists,
         runoff,
+        runoffDecisive,
         winner,
+        // A pathology profile must produce an unambiguous winner: the score
+        // round must not tie for the second runoff slot, and the head-to-head
+        // runoff itself must not tie. Any tie means the outcome depends on an
+        // arbitrary tie-break rule rather than demonstrating the pathology.
+        winnerUnambiguous: runoffUnambiguous && runoffDecisive,
     };
 }
 
